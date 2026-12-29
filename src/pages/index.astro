@@ -1,0 +1,8 @@
+---
+import { loadHome, setCache } from '../lib/content';
+import Home from '../views/Home.astro';
+
+const { content, live } = await loadHome('fr');
+setCache(Astro.response.headers, live);
+---
+<Home content={content} lang="fr" />

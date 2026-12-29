@@ -1,0 +1,34 @@
+---
+import { sectionLink } from '../lib/links';
+import type { HomeContent, Lang } from '../lib/types';
+import { ui } from '../lib/ui';
+import BrandMark from './BrandMark.astro';
+import Circuit from './Circuit.astro';
+import ExampleCard from './ExampleCard.astro';
+import MotionButton from './MotionButton.astro';
+
+interface Props { content: HomeContent; lang: Lang }
+const { content, lang } = Astro.props;
+const { hero } = content;
+const t = ui[lang];
+const primary = sectionLink(hero.primaryLink, content, lang) ?? '#telecharger';
+const secondary = sectionLink(hero.secondaryLink, content, lang);
+const button = 'reference-cta inline-flex items-center justify-center rounded-none border-0';
+---
+<section class="reference-hero relative isolate overflow-hidden" aria-labelledby="hero-title">
+  <div class="reference-intro w-full text-center z-[4]">
+    <p class="reference-eyebrow flex items-center justify-center">{hero.eyebrowLead} <span class="inline-broom"><BrandMark /></span> {hero.eyebrowEnd}</p>
+    <h1 id="hero-title">{hero.titleLead} <span>{hero.titleAccent}</span><br>{hero.titleEnd}</h1>
+    {hero.subtitle && <p class="reference-subtitle">{hero.subtitle}</p>}
+    <div class="reference-hero-actions flex justify-center">
+      {hero.primaryButton && <MotionButton class={button} label={hero.primaryButton} href={primary} />}
+      {hero.secondaryButton && secondary && <MotionButton class={`${button} secondary`} label={hero.secondaryButton} arrow="always" href={secondary} />}
+    </div>
+  </div>
+  <Circuit />
+  {hero.mainImage && <img class="reference-hand pointer-events-none object-contain" src={hero.mainImage.url} alt={hero.mainImage.alt} width="1086" height="1448" fetchpriority="high">}
+  <div class="reference-bottom-copy text-left"><span>* &nbsp;/ {t.about} /</span><p>{hero.aboutLead} <span>{hero.aboutBody}</span></p></div>
+  <div class="reference-charts grid grid-cols-2" role="group" aria-label={t.charts}>
+    {hero.exampleCards?.slice(0, 2).map((card, index) => <ExampleCard card={card} dash={index ? 185 : 137} />)}
+  </div>
+</section>

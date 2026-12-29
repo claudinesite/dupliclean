@@ -1,0 +1,6 @@
+---
+/** Line breaks typed in the Studio apply on large screens only. */
+interface Props { text: string }
+const lines = Astro.props.text.split('\n');
+---
+{lines.map((line, index) => index ? <Fragment><br class="desktop-break"> {line}</Fragment> : line)}

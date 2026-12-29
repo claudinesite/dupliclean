@@ -1,0 +1,27 @@
+---
+import { sectionLink } from '../lib/links';
+import type { HomeContent, Lang } from '../lib/types';
+import ItemVisual from './ItemVisual.astro';
+import Kicker from './Kicker.astro';
+import SectionMedia from './SectionMedia.astro';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props { content: HomeContent; lang: Lang }
+const { content, lang } = Astro.props;
+const { data } = content;
+const link = sectionLink(data.buttonLink, content, lang);
+---
+<section class="data-section wrap framed-section" id="donnees" aria-labelledby="data-title">
+  <div class="data-heading">
+    <Kicker text={data.kicker} />
+    <h2 id="data-title"><SplitTitle lead={data.titleLead} accent={data.titleAccent} /></h2>
+    <p>{data.intro}</p>
+    <SectionMedia image={data.mainImage} />
+    {data.buttonLabel && link && <a href={link}>{data.buttonLabel} ↗</a>}
+  </div>
+  <div class="data-actions">
+    {data.items.map((item, index) => (
+      <article><ItemVisual image={item.image}>{String(index + 1).padStart(2, '0')}</ItemVisual><div><h3>{item.title}</h3><p>{item.description}</p></div></article>
+    ))}
+  </div>
+</section>

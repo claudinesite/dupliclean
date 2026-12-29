@@ -1,0 +1,43 @@
+---
+import '../styles/home.css';
+import About from '../components/About.astro';
+import Benefits from '../components/Benefits.astro';
+import DataPrivacy from '../components/DataPrivacy.astro';
+import Download from '../components/Download.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Sources from '../components/Sources.astro';
+import Steps from '../components/Steps.astro';
+import Base from '../layouts/Base.astro';
+import type { HomeContent, Lang } from '../lib/types';
+import { ui } from '../lib/ui';
+
+interface Props { content: HomeContent; lang: Lang }
+const { content, lang } = Astro.props;
+const { hero, stats, benefits, steps, sources, data, faq, download, footer } = content;
+const title = `DupliClean — ${[hero.titleLead, hero.titleAccent, hero.titleEnd].filter(Boolean).join(' ')}`;
+---
+<Base lang={lang} title={title} description={hero.seoDescription || ui[lang].description} paths={{ fr: '/', en: '/en/' }} image={hero.mainImage?.url}>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap">
+  </Fragment>
+  <main>
+    <div class="reference-top relative bg-paper text-ink font-sans">
+      <Header content={content} lang={lang} />
+      <Hero content={content} lang={lang} />
+    </div>
+    {!stats.hideSection && <About stats={stats} lang={lang} />}
+    {!benefits.hideSection && <Benefits content={content} lang={lang} />}
+    {!steps.hideSection && <Steps content={content} lang={lang} />}
+    {!sources.hideSection && <Sources sources={sources} />}
+    {!data.hideSection && <DataPrivacy content={content} lang={lang} />}
+    {!faq.hideSection && <Faq faq={faq} />}
+    <Download download={download} lang={lang} />
+  </main>
+  <Footer footer={footer} lang={lang} />
+  <script src="../scripts/motion.js"></script>
+</Base>

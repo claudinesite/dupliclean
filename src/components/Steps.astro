@@ -1,0 +1,48 @@
+---
+import type { HomeContent, Lang } from '../lib/types';
+import { ui } from '../lib/ui';
+import ItemVisual from './ItemVisual.astro';
+import Kicker from './Kicker.astro';
+import SectionMedia from './SectionMedia.astro';
+import SourceIcon from './SourceIcon.astro';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props { content: HomeContent; lang: Lang }
+const { content: { steps, sources }, lang } = Astro.props;
+const t = ui[lang];
+const categories = [['exact', '▤'], ['similar', '▧'], ['large', '▥'], ['screenshots', '⌗']];
+// Each illustration follows its step, even when the list is reordered.
+const visuals: Record<string, string> = {
+  'item-1': 'visual-source relative flex items-center justify-center overflow-hidden',
+  'item-2': 'visual-results relative overflow-hidden',
+  'item-3': 'visual-keep relative flex items-center justify-center overflow-hidden',
+};
+const plain = 'relative flex items-center justify-center overflow-hidden';
+---
+<section class="how wrap section-pad framed-section" id="fonctionnement">
+  <div class="section-heading"><div><Kicker text={steps.kicker} /><h2><SplitTitle lead={steps.titleLead} accent={steps.titleAccent} /></h2></div>{steps.intro && <p>{steps.intro}</p>}</div>
+  <SectionMedia image={steps.mainImage} />
+  <div class="steps grid grid-cols-1 min-[761px]:grid-cols-3">
+    {steps.items.map((step, index) => (
+      <article>
+        <ItemVisual tag="div" class={`step-visual ${visuals[step._key] ?? plain}`} image={step.image}>
+          {step._key === 'item-1' && <Fragment>
+            {sources.items.slice(0, 4).map(source => <span class="tile" role="img" aria-label={source.title}><SourceIcon id={source._key} /><small>{source.title}</small></span>)}
+            <span class="selection-cursor" aria-hidden="true">↖</span>
+          </Fragment>}
+          {step._key === 'item-2' && <Fragment>
+            <div class="scan-categories">{categories.map(([name, symbol], position) => <span class={`scan-category ${name}`}><i>{symbol}</i><b>{t.categories[position]}</b></span>)}</div>
+            <span class="scan-line" aria-hidden="true"></span>
+          </Fragment>}
+          {step._key === 'item-3' && <Fragment>
+            <div class="keep-row"><span class="check-box">✓</span> {t.keepFile} <span>♡</span></div>
+            <div class="keep-row faded"><span class="check-box empty"></span> {t.selectCopy}</div>
+          </Fragment>}
+          {!visuals[step._key] && <span class="tile" aria-hidden="true">✓</span>}
+        </ItemVisual>
+        <div class="step-title flex items-center"><span>{String(index + 1).padStart(2, '0')}</span><h3>{step.title}</h3></div>
+        <p>{step.description}</p>
+      </article>
+    ))}
+  </div>
+</section>

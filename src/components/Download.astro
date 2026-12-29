@@ -1,0 +1,21 @@
+---
+import type { DownloadContent, Lang } from '../lib/types';
+import Kicker from './Kicker.astro';
+import Orbit from './Orbit.astro';
+import SectionMedia from './SectionMedia.astro';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props { download: DownloadContent; lang: Lang }
+const { download, lang } = Astro.props;
+---
+<section class="download dark text-center framed-section" id="telecharger">
+  <Orbit lang={lang}>
+    <Kicker text={download.kicker} />
+    <h2><SplitTitle lead={download.titleLead} accent={download.titleAccent} /></h2>
+    {download.description && <p>{download.description}</p>}
+    <SectionMedia image={download.mainImage} />
+    <div class="download-buttons flex justify-center"><a class="store-button" href={download.playStoreUrl} target="_blank" rel="noopener noreferrer"><span>▷</span><span><small>{download.buttonEyebrow}</small>{download.buttonLabel || 'Google Play'}</span><span>↗</span></a></div>
+    {download.availability && <p class="availability">{download.availability}</p>}
+    {download.languages && <p class="app-languages">{download.languages}</p>}
+  </Orbit>
+</section>

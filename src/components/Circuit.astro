@@ -1,0 +1,62 @@
+---
+import BrandMark from './BrandMark.astro';
+// Decorative circuit board behind the phone.
+---
+<svg class="circuit-lines" width="100%" height="100%" aria-hidden="true" focusable="false" fill="none">
+  <defs>
+    <marker id="pcb-via" viewBox="-4 -4 8 8" refX="0" refY="0" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse">
+      <circle r="2.5" class="board-via"/>
+    </marker>
+    <g id="pcb-traces" class="board-traces">
+      <path d="M-8 42 H56 L134 120 V148 L161 175 H210"/>
+      <path id="pcb-upper" pathLength="100" d="M-8 52 H53 L126 125 V154 L156 184 H224 L244 204 H270"/>
+      <path d="M-8 62 H49 L118 131 V161 L151 194 H192"/>
+      <path d="M-8 72 H45 L110 137 V167 L147 204 H178"/>
+      <path d="M-8 88 H47 L89 130 V175"/>
+      <path d="M-8 139 H35 L68 172 V196 L101 229 H173"/>
+      <path id="pcb-middle" pathLength="100" d="M-8 150 H32 L59 177 V201 L96 238 H205 L237 270 H285"/>
+      <path d="M-8 161 H28 L50 183 V206 L91 247 H188"/>
+      <path d="M-8 184 H22 L46 208 V217 L85 256 H177"/>
+      <path d="M-8 215 H20 L70 265 H140"/>
+      <path d="M-8 260 H25 L48 283 H164 L185 304 H249"/>
+      <path d="M-8 271 H21 L42 292 H160 L181 313 H231"/>
+      <path id="pcb-return" pathLength="100" d="M-8 350 H38 L83 305 H151 L177 331 H252 L273 310 H295"/>
+      <path d="M-8 360 H42 L88 314 H147 L173 340 H240"/>
+      <path d="M-8 370 H46 L93 323 H141 L167 349 H221"/>
+      <path d="M-8 399 H53 L92 360 H126"/>
+      <path d="M-8 411 H57 L99 369 H139"/>
+      <path d="M-8 474 H39 L90 423 H152 L201 374 H255"/>
+      <path id="pcb-lower" pathLength="100" d="M-8 486 H43 L97 432 H157 L205 384 H266 L292 358 H307"/>
+      <path d="M-8 498 H47 L104 441 H163 L210 394 H226"/>
+    </g>
+    <g id="pcb-board">
+      <use href="#pcb-traces"/>
+      <g class="board-signals">
+        <use class="board-signal upper" href="#pcb-upper"/>
+        <use class="board-signal middle" href="#pcb-middle"/>
+        <use class="board-signal returning" href="#pcb-return"/>
+        <use class="board-signal lower" href="#pcb-lower"/>
+      </g>
+    </g>
+  </defs>
+  <svg x="0" width="48%" height="100%" viewBox="0 0 408 520" preserveAspectRatio="xMinYMid meet" class="board-left">
+    <use href="#pcb-board"/>
+  </svg>
+  <svg x="52%" width="48%" height="100%" viewBox="0 0 408 520" preserveAspectRatio="xMaxYMid meet" class="board-right">
+    <use href="#pcb-board" transform="translate(408 9) scale(-1 1)"/>
+  </svg>
+</svg>
+<div class="circuit-node node-one" aria-hidden="true">✧</div><div class="circuit-node node-two" aria-hidden="true">ııı</div><div class="circuit-node node-three" aria-hidden="true">•••</div><div class="circuit-node node-four" aria-hidden="true">▦</div><div class="circuit-node node-five" aria-hidden="true">•••</div><div class="circuit-node node-six" aria-hidden="true">×</div>
+<div class="circuit-brand" aria-hidden="true"><BrandMark /></div>
+
+<script>
+  // The animation only runs while the hero is on screen.
+  const hero = document.querySelector('.reference-hero');
+  if (hero) {
+    let visible = true;
+    const update = () => hero.classList.toggle('circuit-paused', !visible || document.hidden);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(hero);
+    document.addEventListener('visibilitychange', update);
+    update();
+  }
+</script>

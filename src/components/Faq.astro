@@ -1,0 +1,15 @@
+---
+import type { FaqContent } from '../lib/types';
+import Kicker from './Kicker.astro';
+import SectionMedia from './SectionMedia.astro';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props { faq: FaqContent }
+const { faq } = Astro.props;
+---
+<section class="faq wrap section-pad framed-section" id="questions">
+  <div><Kicker text={faq.kicker} /><h2><SplitTitle lead={faq.titleLead} accent={faq.titleAccent} /></h2><SectionMedia image={faq.mainImage} /></div>
+  <div class="faq-list">
+    {faq.items.map((item, index) => <details open={index === 0}><summary>{item.question}<span>+</span></summary><p>{item.answer}</p></details>)}
+  </div>
+</section>

@@ -1,0 +1,7 @@
+---
+/** Built-in symbol of a file source, by Sanity item key. */
+interface Props { id: string }
+const symbols: Record<string, string> = { 'item-1': '▯', 'item-2': '☁', 'item-3': '△' };
+const { id } = Astro.props;
+---
+{id === 'mega' ? <span class="mega-mark" aria-hidden="true">M</span> : symbols[id] ?? '▤'}

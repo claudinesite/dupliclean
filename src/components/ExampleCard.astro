@@ -1,0 +1,14 @@
+---
+import type { ExampleCard } from '../lib/types';
+interface Props { card: ExampleCard; dash: number }
+const { card, dash } = Astro.props;
+---
+<article class="reference-chart text-left">
+  <div class="chart-top flex items-start justify-between"><div>{card.title}<small>{card.subtitle}</small></div><span>{card.badge}</span></div>
+  <strong>{card.value}</strong>
+  <p class="chart-note"><span>{card.noteBadge}</span> {card.note?.trim()}</p>
+  <div class="chart-bottom flex items-center">
+    <svg class="chart-donut" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="35" fill="none" stroke="#714b3c" stroke-width="13"/><circle cx="50" cy="50" r="35" fill="none" stroke="#e8dfc9" stroke-width="13" stroke-dasharray={`${dash} 220`} transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="35" fill="none" stroke="#ae8c70" stroke-width="13" stroke-dasharray="35 220" transform="rotate(170 50 50)"/></svg>
+    <div><span>{card.legendTitle}</span><div class="chart-legend">{card.legend?.map(row => <p>● {row.label}<b>{row.value}</b></p>)}</div></div>
+  </div>
+</article>

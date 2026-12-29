@@ -1,0 +1,10 @@
+---
+import type { HTMLTag } from 'astro/types';
+import type { Picture } from '../lib/types';
+/** Shows the uploaded image, or the built-in illustration when there is none. */
+interface Props { image?: Picture; tag?: HTMLTag; class?: string }
+const { image, tag: Tag = 'span', class: className } = Astro.props;
+---
+<Tag class:list={[className, image && 'cms-custom-visual']}>
+  {image ? <img class="cms-uploaded-image" src={image.url} alt={image.alt} loading="lazy"> : <slot />}
+</Tag>

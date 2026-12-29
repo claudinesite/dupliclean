@@ -1,0 +1,15 @@
+---
+import { groupBlocks, headingId } from '../lib/legal';
+import type { Block, Lang } from '../lib/types';
+import LegalSpans from './LegalSpans.astro';
+
+interface Props { blocks: Block[]; lang: Lang; linkLang: Lang }
+const { blocks, lang, linkLang } = Astro.props;
+---
+{groupBlocks(blocks).map(group => {
+  if (group.type === 'list') return <ul>{group.items.map(item => <li><LegalSpans block={item} lang={linkLang} /></li>)}</ul>;
+  const { block } = group;
+  if (block.style === 'h2') return <h3 id={headingId(block, lang)}><LegalSpans block={block} lang={linkLang} /></h3>;
+  if (block.style === 'h3') return <h4 id={headingId(block, lang)}><LegalSpans block={block} lang={linkLang} /></h4>;
+  return <p><LegalSpans block={block} lang={linkLang} /></p>;
+})}

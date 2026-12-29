@@ -7,3 +7,7 @@ studio/dist/
 studio/.sanity/
 studio/.migration-backup/
 studio/.sanity-audit.json
+dist/
+.astro/
+.vercel/
+.env

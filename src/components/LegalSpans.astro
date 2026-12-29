@@ -1,0 +1,13 @@
+---
+import { spanParts } from '../lib/legal';
+import type { Block, Lang } from '../lib/types';
+
+interface Props { block: Block; lang: Lang }
+const { block, lang } = Astro.props;
+const spans = (block.children ?? []).map(span => ({
+  parts: spanParts(span, block, lang),
+  // Bold wraps italic, which wraps code.
+  tags: [['strong', 'strong'], ['em', 'em'], ['code', 'code']].filter(([mark]) => span.marks?.includes(mark)).map(([, tag]) => tag),
+}));
+---
+{spans.map(({ parts, tags: [A = Fragment, B = Fragment, C = Fragment] }) => <A><B><C>{parts.map(part => part.href ? <a href={part.href}>{part.text}</a> : part.text)}</C></B></A>)}

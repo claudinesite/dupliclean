@@ -1,0 +1,85 @@
+---
+import { BENEFIT_ANCHORS, BENEFIT_ICONS, CHOICE_ICON, DEFAULT_ICON } from '../lib/benefits';
+import { sectionLink } from '../lib/links';
+import type { HomeContent, Lang } from '../lib/types';
+import { ui } from '../lib/ui';
+import ItemVisual from './ItemVisual.astro';
+import Kicker from './Kicker.astro';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props { content: HomeContent; lang: Lang }
+const { content, lang } = Astro.props;
+const { benefits } = content;
+const resultsLink = sectionLink(benefits.resultsButtonLink, content, lang);
+const items = benefits.items.map((item, index) => ({
+  ...item,
+  number: String(index + 1).padStart(2, '0'),
+  anchor: BENEFIT_ANCHORS[item._key] ?? `avantage-element-${item._key}`,
+  icon: BENEFIT_ICONS[item._key] ?? DEFAULT_ICON,
+}));
+const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
+---
+<section class="poster-benefits wrap framed-section" id="avantages" aria-labelledby="benefits-title">
+  <nav class="benefit-nav" aria-label={ui[lang].benefitsNav}>
+    <span class="benefit-nav-label">{benefits.navLabel}</span>
+    {items.map((item, index) => <a href={`#${item.anchor}`} aria-current={index === 0 ? 'location' : undefined}><span>{item.number}</span>{item.menuLabel || item.title}</a>)}
+  </nav>
+  <div class="benefit-main">
+    <div class="poster-heading"><Kicker text={benefits.kicker} /><h2 id="benefits-title"><SplitTitle lead={benefits.titleLead} accent={benefits.titleAccent} /></h2></div>
+    <div class="benefit-overview">
+      {benefits.mainImage && (
+        <div class="benefit-demo scan-screen-preview"><img src={benefits.mainImage.url} alt={benefits.mainImage.alt} width="720" height="1560" loading="lazy">{benefits.mainImage.caption && <span class="benefit-demo-caption">{benefits.mainImage.caption}</span>}</div>
+      )}
+      <div class="benefit-overview-copy">
+        {benefits.resultsKicker && <span class="section-kicker">{benefits.resultsKicker}</span>}
+        <h3>{benefits.resultsTitleLead}<br>{benefits.resultsTitleEnd}</h3>
+        <p>{benefits.resultsDescription}</p>
+        {benefits.resultsButtonLabel && resultsLink && <a href={resultsLink}>{benefits.resultsButtonLabel} <span aria-hidden="true">↗</span></a>}
+      </div>
+    </div>
+    <div class="benefit-details">
+      <div class="poster-grid">
+        <div class="benefit-timeline-label">{benefits.detailsLabel}</div>
+        {items.map(item => (
+          <article id={item.anchor} aria-labelledby={`${item.anchor}-title`}>
+            <span class="benefit-number">{item.number}</span>
+            <div class="benefit-article-content">
+              <ItemVisual class="poster-icon" image={item.image}><svg {...icon} set:html={item.icon} /></ItemVisual>
+              <h3 id={`${item.anchor}-title`}>{item.title}</h3>
+              {item.summary && <p>{item.summary}</p>}
+              {item.explanation && <p class="benefit-explanation">{item.explanation}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+      {benefits.choiceTitle && (
+        <div class="poster-choice"><span class="poster-icon"><svg {...icon} set:html={CHOICE_ICON} /></span><div><h3>{benefits.choiceTitle}</h3><p>{benefits.choiceDescription}</p></div></div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Highlights the feature being read in the side menu.
+  const section = document.querySelector('#avantages');
+  if (section) {
+    const links = [...section.querySelectorAll<HTMLAnchorElement>('.benefit-nav a')];
+    const articles = [...section.querySelectorAll('.poster-grid > article')];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = innerHeight * 0.45;
+      const active = articles.filter(article => article.getBoundingClientRect().top <= line).at(-1) ?? articles[0];
+      links.forEach(link => {
+        if (link.hash === `#${active?.id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const schedule = () => { frame ||= requestAnimationFrame(update); };
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { addEventListener('scroll', schedule, { passive: true }); schedule(); }
+      else removeEventListener('scroll', schedule);
+    }).observe(section);
+    addEventListener('resize', schedule);
+  }
+</script>

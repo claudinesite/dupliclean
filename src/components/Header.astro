@@ -1,0 +1,51 @@
+---
+import { ANCHORS, homePath, otherLang, sectionLink } from '../lib/links';
+import type { HomeContent, Lang } from '../lib/types';
+import { ui } from '../lib/ui';
+import BrandMark from './BrandMark.astro';
+import MotionButton from './MotionButton.astro';
+
+interface Props { content: HomeContent; lang: Lang }
+const { content, lang } = Astro.props;
+const { hero, download } = content;
+const t = ui[lang];
+const other = otherLang(lang);
+const links = (hero.navigationLinks ?? [])
+  .map(({ label, link }) => ({ label, href: sectionLink(link, content, lang) }))
+  .filter(link => link.label && link.href);
+const discover = sectionLink(ANCHORS.steps, content, lang);
+---
+<header class="reference-nav absolute z-10 flex items-start justify-between">
+  <div class="nav-brand-group relative flex items-center">
+    <a class="reference-brand flex flex-1 items-center whitespace-nowrap" href="#" aria-label={t.home}><span class="reference-logo grid place-items-center"><BrandMark /></span>Dupli<span>Clean.</span></a>
+    <button class="reference-menu-button flex flex-col items-center justify-center" aria-label={t.openMenu} data-open-label={t.openMenu} data-close-label={t.closeMenu} aria-expanded="false" aria-controls="reference-menu"><span></span><span></span></button>
+    <nav id="reference-menu" hidden aria-label={t.mainNav}>{links.map(link => <a href={link.href}>{link.label}</a>)}</nav>
+  </div>
+  <div class="header-tools">
+    <a class="language-switch" lang={other} hreflang={other} aria-label={t.switchLanguage} href={homePath(other)}>{other.toUpperCase()}</a>
+    <div class="reference-nav-actions flex">
+      {hero.navDiscoverLabel && discover && <MotionButton label={hero.navDiscoverLabel} href={discover} />}
+      {hero.navDownloadLabel && <MotionButton label={hero.navDownloadLabel} arrow="always" href={download.playStoreUrl} target="_blank" rel="noopener noreferrer" />}
+    </div>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.reference-menu-button');
+  const menu = document.querySelector<HTMLElement>('#reference-menu');
+  if (button && menu) {
+    const setOpen = (open: boolean) => {
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', (open ? button.dataset.closeLabel : button.dataset.openLabel) ?? '');
+    };
+    button.addEventListener('click', () => setOpen(menu.hidden));
+    menu.addEventListener('click', event => { if ((event.target as Element).closest('a')) setOpen(false); });
+    document.addEventListener('click', event => {
+      if (!(event.target as Element).closest('.nav-brand-group')) setOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.hidden) { setOpen(false); button.focus(); }
+    });
+  }
+</script>

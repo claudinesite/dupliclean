@@ -1,0 +1,32 @@
+---
+import type { SourcesContent } from '../lib/types';
+import ItemVisual from './ItemVisual.astro';
+import Kicker from './Kicker.astro';
+import SectionMedia from './SectionMedia.astro';
+import SourceIcon from './SourceIcon.astro';
+import SplitTitle from './SplitTitle.astro';
+
+interface Props { sources: SourcesContent }
+const { sources } = Astro.props;
+const colors: Record<string, string> = { 'item-1': 'phone-symbol', 'item-2': 'cloud-symbol', 'item-3': 'drive-symbol' };
+const fileTypes = (sources.fileTypes ?? '').split(',').map(type => type.trim()).filter(Boolean);
+---
+<section class="sources-section wrap framed-section" id="sources">
+  <div class="sources-copy">
+    <Kicker text={sources.kicker} />
+    <h2><SplitTitle lead={sources.titleLead} accent={sources.titleAccent} /></h2>
+    <p>{sources.description}</p>
+    <div class="file-types flex">{fileTypes.map((type, index) => <span>{['▧', '▷', '▤'][index] ?? '·'} {type}</span>)}</div>
+    {sources.note && <p class="poster-more">{sources.note}</p>}
+    <SectionMedia image={sources.mainImage} />
+  </div>
+  <div class="integration-list flex flex-col justify-center">
+    {sources.items.map(source => (
+      <div>
+        <ItemVisual class={['integration-symbol', colors[source._key]].filter(Boolean).join(' ')} image={source.image}><SourceIcon id={source._key} /></ItemVisual>
+        <div><h3>{source.title}</h3><p>{source.description}</p></div>
+        {source.tag && <span class="tag">{source.tag}</span>}
+      </div>
+    ))}
+  </div>
+</section>

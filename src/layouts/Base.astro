@@ -1,0 +1,29 @@
+---
+import { SITE_URL } from '../lib/links';
+import type { Lang } from '../lib/types';
+
+interface Props { lang: Lang; title: string; description?: string; paths: Record<Lang, string>; image?: string; bodyId?: string }
+const { lang, title, description, paths, image, bodyId } = Astro.props;
+const canonical = SITE_URL + paths[lang];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F8F2EA">
+    <title>{title}</title>
+    {description && <meta name="description" content={description}>}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href={canonical}>
+    <link rel="alternate" hreflang="fr" href={SITE_URL + paths.fr}>
+    <link rel="alternate" hreflang="en" href={SITE_URL + paths.en}>
+    <meta property="og:type" content="website">
+    <meta property="og:url" content={canonical}>
+    <meta property="og:title" content={title}>
+    {description && <meta property="og:description" content={description}>}
+    {image && <meta property="og:image" content={new URL(image, SITE_URL).href}>}
+    <slot name="head" />
+  </head>
+  <body id={bodyId}><slot /></body>
+</html>

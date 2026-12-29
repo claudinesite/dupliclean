@@ -1,0 +1,11 @@
+---
+import { setCache } from '../lib/content';
+import { isLegalSlug, loadLegal } from '../lib/legal';
+import Legal from '../views/Legal.astro';
+
+const slug = Astro.params.document;
+if (!isLegalSlug(slug)) return new Response('Document introuvable.', { status: 404 });
+const { body, live } = await loadLegal(slug);
+setCache(Astro.response.headers, live);
+---
+<Legal slug={slug} body={body} lang="fr" />

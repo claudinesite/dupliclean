@@ -1,0 +1,7 @@
+---
+interface Props { text?: string; tag?: 'div' | 'span'; class?: string }
+const { text, tag: Tag = 'div', class: className = 'section-kicker' } = Astro.props;
+// Older entries already start with a star; it is always added here instead.
+const label = text?.replace(/^[*✳\s]+/, '');
+---
+{label && <Tag class={className}>* &nbsp;{label}</Tag>}

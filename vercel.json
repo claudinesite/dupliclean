@@ -1,45 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "functions": {
-    "api/legal.js": {
-      "maxDuration": 10,
-      "includeFiles": "dist/**/*.html"
-    },
-    "api/content.js": {
-      "maxDuration": 10
-    },
-    "api/begin.js": {
-      "maxDuration": 10
-    },
-    "api/complete.js": {
-      "maxDuration": 10
-    }
-  },
-  "routes": [
-    {
-      "src": "/en/?",
-      "dest": "/en/index.html"
-    },
-    {
-      "src": "/en/(privacy-policy|terms-of-use|data-deletion|third-party-licenses)\\.html",
-      "dest": "/api/legal?page=$1&lang=en"
-    },
-    {
-      "src": "/admin(?:/.*)?",
-      "status": 307,
-      "headers": {
-        "Location": "https://dupliclean-admin.sanity.studio/",
-        "Cache-Control": "no-store"
-      }
-    },
-    {
-      "src": "/(privacy-policy|terms-of-use|data-deletion|third-party-licenses)\\.html",
-      "dest": "/api/legal?page=$1"
-    },
-    {
-      "handle": "filesystem"
-    }
-  ]
+  "outputDirectory": null
 }

@@ -1,0 +1,68 @@
+---
+import '../styles/legal-page.css';
+import BrandMark from '../components/BrandMark.astro';
+import LegalText from '../components/LegalText.astro';
+import Orbit from '../components/Orbit.astro';
+import Base from '../layouts/Base.astro';
+import { contents, lastUpdated, LEGAL_PAGES, LEGAL_SLUGS, type LegalBody, type LegalSlug } from '../lib/legal';
+import { homePath, legalPath, otherLang } from '../lib/links';
+import type { Lang } from '../lib/types';
+
+interface Props { slug: LegalSlug; body: LegalBody; lang: Lang }
+const { slug, body, lang } = Astro.props;
+const en = lang === 'en';
+const other = otherLang(lang);
+const home = homePath(lang);
+const page = LEGAL_PAGES[slug];
+const title = page.title[lang];
+const [headline, accent] = page.headline[lang];
+const date = lastUpdated(en ? body.bodyEn : body.bodyFr, lang);
+// The French page also carries the English text, as it always has.
+const languages: Lang[] = en ? ['en'] : ['fr', 'en'];
+const blocks = { fr: body.bodyFr, en: body.bodyEn };
+const heading = { fr: 'Français', en: 'English' };
+const tocLabel = { fr: 'Sommaire · Français', en: 'Contents · English' };
+---
+<Base lang={lang} title={`${title} — DupliClean`} paths={{ fr: legalPath(slug, 'fr'), en: legalPath(slug, 'en') }} bodyId="top">
+  <a class="skip" href="#document">{en ? 'Skip to document' : 'Aller au document'}</a>
+  <header class="legal-header frame">
+    <a class="legal-brand" href={home} aria-label={en ? 'DupliClean home' : 'DupliClean, accueil'}><span class="brand-mark"><BrandMark /></span>Dupli<span>Clean.</span></a>
+    <div class="header-tools"><a class="language-switch" href={legalPath(slug, other)} lang={other} hreflang={other} aria-label={en ? 'Lire en français' : 'Read in English'}>{other.toUpperCase()}</a><a class="back" href={home}>{en ? 'Back to the site' : 'Retour au site'} <span aria-hidden="true">↗</span></a></div>
+  </header>
+  <main class="frame">
+    <section class="legal-hero" aria-labelledby="page-title">
+      <p class="eyebrow"><span aria-hidden="true">✳︎</span> DUPLICLEAN / {en ? 'OFFICIAL INFORMATION' : 'INFORMATIONS OFFICIELLES'}</p>
+      <h1 id="page-title">{headline}<br><span>{accent}</span></h1>
+      <div class="hero-meta"><p>{title}</p>{date && <span>{en ? 'Updated' : 'Mis à jour le'} {date}</span>}</div>
+      <div class="orbit" aria-hidden="true"></div>
+    </section>
+    <nav class="document-nav" aria-label={en ? 'Official documents' : 'Documents officiels'}>
+      {LEGAL_SLUGS.map((id, index) => <a href={legalPath(id, lang)} aria-current={id === slug ? 'page' : undefined}><span>0{index + 1}</span>{LEGAL_PAGES[id].title[lang]}<span aria-hidden="true">↗</span></a>)}
+    </nav>
+    <div class="reading-layout">
+      <aside class="contents"><div class="contents-inner">
+        <p class="eyebrow">{en ? 'IN THIS DOCUMENT' : 'DANS CE DOCUMENT'}</p>
+        {!en && <nav class="languages" aria-label="Langues"><a href="#français">Français ↓</a><a href="#english">English ↓</a></nav>}
+        {languages.map(language => (
+          <details open={language === lang}><summary>{tocLabel[language]}</summary><nav aria-label={tocLabel[language]}>{contents(blocks[language], language).map(entry => <a href={`#${entry.id}`}>{entry.label}</a>)}</nav></details>
+        ))}
+        <a class="to-top" href="#top">{en ? 'Back to top ↑' : 'Retour en haut ↑'}</a>
+      </div></aside>
+      <article id="document" class="legal-prose" aria-label={title}>
+        {languages.map(language => <Fragment>
+          <h2 id={language === 'fr' ? 'français' : 'english'} class="language-heading">{heading[language]}</h2>
+          <LegalText blocks={blocks[language]} lang={language} linkLang={lang} />
+        </Fragment>)}
+      </article>
+    </div>
+    <section class="legal-outro download" id="telecharger"><Orbit lang={lang}>
+      <p class="eyebrow"><span aria-hidden="true">✳︎</span> {en ? 'FIND. REMOVE. BREATHE.' : 'TROUVEZ. SUPPRIMEZ. RESPIREZ.'}</p>
+      <h2>{en ? 'A lighter device,' : 'Un appareil plus léger,'}<br><span>{en ? 'a smoother day.' : 'un quotidien plus fluide.'}</span></h2>
+      <p class="outro-description">{en ? 'Make room for what matters.' : 'Libérez votre espace simplement.'}</p>
+      <a href={`${home}#telecharger`} class="outro-link"><span class="play-symbol" aria-hidden="true">▷</span><span><small>{en ? 'Get it on' : 'Disponible sur'}</small>Google Play</span><span aria-hidden="true">↗</span></a>
+      <p class="outro-availability">{en ? 'Available exclusively for Android on Google Play.' : 'Disponible uniquement sur Android, via Google Play.'}</p>
+      <p class="outro-languages">{en ? 'French · English · Italian · Spanish · German · Portuguese' : 'Français · English · Italiano · Español · Deutsch · Português'}</p>
+    </Orbit></section>
+  </main>
+  <footer class="legal-footer frame"><a class="legal-brand" href={home}>Dupli<span>Clean.</span></a><span>© {new Date().getFullYear()} DupliClean</span><a href="#top">{en ? 'Back to top ↑' : 'Retour en haut ↑'}</a></footer>
+</Base>

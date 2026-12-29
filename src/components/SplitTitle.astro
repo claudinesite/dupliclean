@@ -1,0 +1,5 @@
+---
+interface Props { lead?: string; accent?: string }
+const { lead, accent } = Astro.props;
+---
+{lead}{accent && <Fragment><br><span>{accent}</span></Fragment>}

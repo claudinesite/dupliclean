@@ -1,0 +1,25 @@
+---
+import { legalPath } from '../lib/links';
+import type { FooterContent, Lang } from '../lib/types';
+import { ui } from '../lib/ui';
+import ItemVisual from './ItemVisual.astro';
+
+interface Props { footer: FooterContent; lang: Lang }
+const { footer, lang } = Astro.props;
+const legal = [
+  ['privacy-policy', footer.privacyLabel],
+  ['terms-of-use', footer.termsLabel],
+  ['data-deletion', footer.deletionLabel],
+  ['third-party-licenses', footer.licensesLabel],
+].filter((entry): entry is [string, string] => Boolean(entry[1]));
+---
+<footer class="site-footer w-full max-w-none m-0">
+  <svg class="footer-wordmark" viewBox="0 0 1000 180" aria-hidden="true" focusable="false"><text x="6" y="154" textLength="980" lengthAdjust="spacingAndGlyphs">DUPLICLEAN</text></svg>
+  <a class="brand" href="#"><ItemVisual class="brand-icon" image={footer.mainImage}>🧹</ItemVisual>Dupli<span>Clean</span></a>
+  <p>{footer.tagline}</p>
+  <span>{footer.copyright}</span>
+  <a href="#">{footer.backToTopLabel}</a>
+  <nav class="footer-legal" aria-label={ui[lang].legalNav}>
+    {legal.map(([slug, label]) => <a href={legalPath(slug, lang)}>{label}</a>)}
+  </nav>
+</footer>

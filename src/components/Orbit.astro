@@ -1,0 +1,40 @@
+---
+import type { Lang } from '../lib/types';
+import { ui } from '../lib/ui';
+/** Turning copper arcs behind the download section, with a pause button. */
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang];
+
+const point = (radius: number, angle: number) => {
+  const rad = (angle * Math.PI) / 180;
+  return `${(radius * Math.cos(rad)).toFixed(2)} ${(radius * Math.sin(rad)).toFixed(2)}`;
+};
+const panel = (inner: number, outer: number, start: number, end: number) =>
+  `M${point(inner, start)} L${point(outer, start)} A${outer} ${outer} 0 0 1 ${point(outer, end)} L${point(inner, end)} A${inner} ${inner} 0 0 0 ${point(inner, start)}Z`;
+const sectors = [[0, 24], [25, 31], [33, 69], [72, 113], [114, 117], [120, 157], [161, 207], [208, 214], [218, 257], [260, 297], [302, 343], [346, 359]];
+---
+<div class="footer-orbit" aria-hidden="true"><svg viewBox="-900 -900 1800 1800" xmlns="http://www.w3.org/2000/svg"><g class="footer-orbit-track"><circle r="790"/><circle r="490"/><circle r="420"/></g><g class="footer-orbit-rotor">{sectors.map(([start, end], index) => <path class={index % 3 === 0 ? 'orbit-panel' : ''} d={panel(490, index % 3 === 0 ? 808 : 790, start, end)}/>)}</g><g class="footer-orbit-rotor footer-orbit-rotor--inner">{[12, 88, 167, 245, 311].map(angle => <path d={panel(400, 420, angle, angle + 38)}/>)}</g></svg></div>
+<slot />
+<button class="footer-orbit-toggle" type="button" aria-label={t.pauseAnimation} data-pause={t.pauseAnimation} data-resume={t.resumeAnimation} data-on={t.animation} data-off={t.animationPaused}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2h2v8H3zm4 0h2v8H7z"/></svg><span>{t.animation}</span></button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.footer-orbit-toggle');
+  const section = button?.closest('section');
+  if (button && section) {
+    let paused = false;
+    let visible = false;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      const { pause = '', resume = '', on = '', off = '' } = button.dataset;
+      section.classList.toggle('footer-orbit-paused', paused || !visible || document.hidden || reduced.matches);
+      button.setAttribute('aria-label', paused ? resume : pause);
+      button.querySelector('path')?.setAttribute('d', paused ? 'm3 2 7 4-7 4z' : 'M3 2h2v8H3zm4 0h2v8H7z');
+      button.querySelector('span')!.textContent = paused ? off : on;
+    };
+    button.addEventListener('click', () => { paused = !paused; update(); });
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(section);
+    reduced.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
+    update();
+  }
+</script>

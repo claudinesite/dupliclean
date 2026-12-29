@@ -1,0 +1,30 @@
+---
+import type { Lang, StatsContent } from '../lib/types';
+import { ui } from '../lib/ui';
+import BrandMark from './BrandMark.astro';
+import Kicker from './Kicker.astro';
+import Lines from './Lines.astro';
+import SectionMedia from './SectionMedia.astro';
+
+interface Props { stats: StatsContent; lang: Lang }
+const { stats, lang } = Astro.props;
+// The three brooms follow the name when the text starts with it.
+const lead = /^DupliClean\s+([\s\S]*)$/.exec(stats.presentationLead);
+---
+<section class="reference-about bg-chocolate text-center font-sans framed-section" id="promesse">
+  <Kicker tag="span" class="reference-about-label" text={stats.kicker} />
+  <h2>{lead
+    ? <Fragment>DupliClean <span class="about-symbols" aria-hidden="true"><i><BrandMark /></i><i><BrandMark /></i><i><BrandMark /></i></span> <Lines text={lead[1]} /></Fragment>
+    : <Lines text={stats.presentationLead} />} <span><Lines text={stats.presentationEnd ?? ''} /></span></h2>
+  <SectionMedia image={stats.mainImage} />
+  {stats.items.length > 0 && (
+    <div class="stats-band is-ready" aria-label={ui[lang].stats} role="region"><div class="stats-window"><div class="stats-track">
+      {/* The second, hidden list lets the band scroll without a gap on phones. */}
+      {[false, true].map(copy => (
+        <div class="stats-list" aria-hidden={copy ? 'true' : undefined}>
+          {stats.items.map(item => <div><SectionMedia class="cms-small-media" image={item.image} /><strong>{item.value}</strong><span>{item.label}</span></div>)}
+        </div>
+      ))}
+    </div></div></div>
+  )}
+</section>

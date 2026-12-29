@@ -1,0 +1,11 @@
+---
+import type { Picture } from '../lib/types';
+interface Props { image?: Picture; class?: string }
+const { image, class: className } = Astro.props;
+---
+{image && (
+  <figure class:list={['cms-section-media', className]}>
+    <img src={image.url} alt={image.alt} width={image.width} height={image.height} loading="lazy">
+    {image.caption && <figcaption>{image.caption}</figcaption>}
+  </figure>
+)}

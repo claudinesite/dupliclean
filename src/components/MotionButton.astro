@@ -1,0 +1,6 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+interface Props extends HTMLAttributes<'a'> { label: string; arrow?: 'always' | 'hover' }
+const { label, arrow = 'hover', class: className, ...attributes } = Astro.props;
+---
+<a class:list={['motion-button', arrow === 'always' && 'motion-button--visible', className]} {...attributes}><span class="motion-button-label">{label}</span><span class="motion-button-arrow" aria-hidden="true">↗</span></a>

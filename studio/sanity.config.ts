@@ -1,20 +1,9 @@
+import {frFRLocale} from '@sanity/locale-fr-fr'
 import {defineConfig, defineSingleton} from 'sanity'
 import {structureTool} from 'sanity/structure'
-import {frFRLocale} from '@sanity/locale-fr-fr'
-import sections from './sections.json'
 import {schemaTypes} from './schemas'
+import {documentId, languages, legalPages, sections, singletonId} from './sections'
 import {structure} from './structure'
-
-const legal = ['privacyPolicy', 'termsOfUse', 'dataDeletion', 'thirdPartyLicenses']
-const singletons = [
-  ...sections.map(section => defineSingleton({
-    id: section.key, documentId: section.id, schemaType: section.type, title: section.title,
-  })),
-  ...sections.map(section => defineSingleton({
-    id: section.key + '-en', documentId: section.id + '-en', schemaType: section.type, title: section.title + ' · EN',
-  })),
-  ...legal.map(type => defineSingleton({id: type, documentId: type, schemaType: type})),
-]
 
 export default defineConfig({
   name: 'dupliclean',
@@ -23,15 +12,20 @@ export default defineConfig({
   dataset: 'production',
   basePath: '/',
   plugins: [frFRLocale(), structureTool({name: 'contenu', title: 'Modifier le site', structure})],
-  schema: {
-    types: schemaTypes,
-    templates: templates => templates.filter(template => template.schemaType !== 'siteContent'),
-  },
+  schema: {types: schemaTypes},
+  releases: {enabled: false},
+  scheduledPublishing: {enabled: false},
   document: {
-    singletons,
-    actions: (actions, context) =>
-      context.schemaType === 'siteContent' ? [] : actions.filter(action =>
-        !['delete', 'duplicate', 'unpublish'].includes(action.action || ''),
-      ),
+    // Every document has a fixed place on the site: it can be edited, not duplicated.
+    singletons: [
+      ...sections.flatMap(section => languages.map(language => defineSingleton({
+        id: singletonId(section, language),
+        documentId: documentId(section, language),
+        schemaType: section.type,
+        title: `${section.title} · ${language.title}`,
+      }))),
+      ...legalPages.map(page => defineSingleton({id: page.type, documentId: page.type, schemaType: page.type, title: page.title})),
+    ],
+    actions: actions => actions.filter(action => !['delete', 'duplicate', 'unpublish'].includes(action.action ?? '')),
   },
 })
